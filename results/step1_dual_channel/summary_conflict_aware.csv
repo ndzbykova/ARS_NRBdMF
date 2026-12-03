@@ -1,0 +1,9 @@
+cvs,model,SE AUPR (raw),Ind. AUPR (raw),p+ vs SE AUPR,p- vs Ind. AUPR
+CVS2,NRLMF,0.396,0.007,,
+CVS2,NRBdMF,0.262,0.044,,
+CVS2,DualChannel,0.14,0.019,0.193,0.03
+CVS2,DualChannel (conflicts ignored),0.139,0.018,0.181,0.027
+CVS3,NRLMF,0.123,0.008,,
+CVS3,NRBdMF,0.11,0.046,,
+CVS3,DualChannel,0.093,0.022,0.099,0.024
+CVS3,DualChannel (conflicts ignored),0.081,0.028,0.091,0.032

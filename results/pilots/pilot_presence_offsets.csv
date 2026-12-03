@@ -1,0 +1,13 @@
+cvs,fold,model,diverged,n_iter,seconds
+CVS2,0,channel offsets l=1,True,5000,153.27939677238464
+CVS2,0,channel offsets l=10,True,5000,147.75686073303223
+CVS2,1,channel offsets l=1,True,5000,159.6142439842224
+CVS2,1,channel offsets l=10,True,5000,147.78199553489685
+CVS3,0,channel offsets l=1,True,5000,137.5741331577301
+CVS3,0,channel offsets l=10,True,5000,129.5557062625885
+CVS2,2,channel offsets l=1,True,5000,157.73591136932373
+CVS2,2,channel offsets l=10,True,5000,154.832359790802
+CVS3,1,channel offsets l=1,True,5000,130.1822865009308
+CVS3,1,channel offsets l=10,True,5000,118.36767745018005
+CVS3,2,channel offsets l=1,True,5000,128.82725858688354
+CVS3,2,channel offsets l=10,True,5000,124.08667135238647
