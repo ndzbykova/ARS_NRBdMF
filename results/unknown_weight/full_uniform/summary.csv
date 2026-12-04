@@ -1,0 +1,3 @@
+cvs,config,se_auroc,se_aupr,ind_auroc,ind_aupr,ES,obs_auroc,n_iter,seconds
+CVS2,chosen,0.856,0.388,0.665,0.108,0.985,0.872,387.3,26.347
+CVS3,chosen,0.697,0.128,0.697,0.074,0.695,0.816,267.4,16.386

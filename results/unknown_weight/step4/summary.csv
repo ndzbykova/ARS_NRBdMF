@@ -1,0 +1,5 @@
+cvs,config,se_auroc,se_aupr,ind_auroc,ind_aupr,ES,obs_auroc,n_iter,seconds
+CVS2,target 0 (base),0.854,0.376,0.651,0.091,0.957,0.862,156.333,11.764
+CVS3,target 0 (base),0.706,0.105,0.677,0.081,0.703,0.801,277.0,16.77
+CVS2,target base rate,0.853,0.373,0.656,0.093,0.955,0.869,121.333,9.65
+CVS3,target base rate,0.697,0.104,0.679,0.071,0.687,0.797,330.0,20.695

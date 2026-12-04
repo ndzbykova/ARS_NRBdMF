@@ -8,23 +8,31 @@ the frequency head, offsets, shrinkage, optimiser and frequency prediction are t
 import numpy as np
 from dualfreq import DualChannelFreq
 from dualchannel_plus import DualChannelPlus
+from dualchannel_uw import apply_unknown_weights
 
 
 class DualChannelFreqPlus(DualChannelFreq):
-    def __init__(self, contrast_weight=3.0, loss="logistic", **kw):
+    def __init__(self, contrast_weight=3.0, loss="logistic", alpha_unk=0.0, scheme="uniform", expo=0.0, unk_target=0.0, **kw):
         kw.setdefault("negative_weight", 3)
         kw.setdefault("offsets", "learned"); kw.setdefault("sigma_offsets", True)
         kw.setdefault("w3_target", 0.0); kw.setdefault("lambda_w3", 20.0); kw.setdefault("freq_weight", 0.1)
         super().__init__(**kw)
         assert loss in ("squared", "logistic")
         self.kappa, self.loss_type, self.delta_lambda = float(contrast_weight), loss, None
+        # weighted unknown cells (see dualchannel_uw); alpha_unk = 0 -> unknown cells ignored, as before
+        self.alpha_unk, self.scheme, self.expo, self.unk_target = alpha_unk, scheme, float(expo), unk_target
+        self.nb_strength, self.nb_k, self.nb_normalize, self._drugMat = 0.0, 5, False, None
 
     def set_channels(self, W, se_mat, ind_mat):
         super().set_channels(W, se_mat, ind_mat)
+        if np.any(np.asarray(self.alpha_unk, float) > 0):
+            apply_unknown_weights(self, W)
         self.T = self.Y1 - self.Y2
 
     # presence parts borrowed from DualChannelPlus (no channel offsets here)
     _G = DualChannelPlus._G
+    _Rc = DualChannelPlus._Rc
+    _Rcon = DualChannelPlus._Rcon
     predict_pairs = DualChannelPlus.predict_pairs
 
     def _eff(self):

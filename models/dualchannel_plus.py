@@ -31,6 +31,14 @@ class DualChannelPlus(DualChannelMF):
         self.delta_lambda = delta_lambda
 
     # ----------------------------------------------------------------- pieces
+    def _Rc(self, c):
+        """Loss weights of channel c (subclasses may give unknown cells a weight; default: self.R)."""
+        return self.Rch[c] if hasattr(self, "Rch") else self.R
+
+    def _Rcon(self):
+        """Weights of the contrast term (labelled cells only unless a subclass says otherwise)."""
+        return self.Rcon if hasattr(self, "Rcon") else self.R
+
     def _eff(self):
         if self.delta_lambda is None:
             return [self.U, self.U], [self.V, self.V]
@@ -43,15 +51,15 @@ class DualChannelPlus(DualChannelMF):
         """dData/dz_c (m x n) for both channels."""
         Y = (self.Y1, self.Y2)
         if self.loss_type == "logistic":
-            G = [self.R * (_sig(z[c]) - Y[c]) for c in range(2)]
+            G = [self._Rc(c) * (_sig(z[c]) - Y[c]) for c in range(2)]
             if self.kappa > 0:      # squared contrast on probabilities: (p+ - p-) vs T
                 pp, pn = _sig(z[0]), _sig(z[1])
-                Es = self.kappa * self.R * ((pp - pn) - self.T)
+                Es = self.kappa * self._Rcon() * ((pp - pn) - self.T)
                 G = [G[0] + Es * pp * (1 - pp), G[1] - Es * pn * (1 - pn)]
         else:
-            G = [self.R * (z[c] - Y[c]) for c in range(2)]
+            G = [self._Rc(c) * (z[c] - Y[c]) for c in range(2)]
             if self.kappa > 0:
-                Es = self.kappa * self.R * ((z[0] - z[1]) - self.T)
+                Es = self.kappa * self._Rcon() * ((z[0] - z[1]) - self.T)
                 G = [G[0] + Es, G[1] - Es]
         return G
 
@@ -83,14 +91,14 @@ class DualChannelPlus(DualChannelMF):
         for c in range(2):
             if self.loss_type == "logistic":
                 p = np.clip(_sig(z[c]), 1e-12, 1 - 1e-12)
-                loss -= np.sum(self.R * -(Y[c] * np.log(p) + (1 - Y[c]) * np.log(1 - p)))
+                loss -= np.sum(self._Rc(c) * -(Y[c] * np.log(p) + (1 - Y[c]) * np.log(1 - p)))
             else:
                 tmp = Y[c] - z[c]
-                loss -= 0.5 * np.sum((self.R if self.monitor_masked else 1.0) * tmp * tmp)
+                loss -= 0.5 * np.sum((self._Rc(c) if self.monitor_masked else 1.0) * tmp * tmp)
             loss -= 0.5 * self.lambda_w * np.sum(((self.w1, self.w2)[c] - 1) ** 2)
         if self.kappa > 0:
             d = ((_sig(z[0]) - _sig(z[1])) if self.loss_type == "logistic" else (z[0] - z[1])) - self.T
-            loss -= 0.5 * self.kappa * np.sum(self.R * d * d)
+            loss -= 0.5 * self.kappa * np.sum(self._Rcon() * d * d)
         loss -= 0.5 * self.lambda_d * np.sum(self.U ** 2) + 0.5 * self.lambda_t * np.sum(self.V ** 2)
         loss -= 0.5 * self.alpha * np.sum(self.U * (self.DL @ self.U)) + 0.5 * self.beta * np.sum(self.V * (self.TL @ self.V))
         if self.delta_lambda is not None:

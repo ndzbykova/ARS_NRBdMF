@@ -16,9 +16,10 @@ lo[rng.rand(len(I))<.2]=0.0; hi[rng.rand(len(I))<.2]=1.0
 obs=pd.DataFrame(dict(i=I,j=J,lo=lo,hi=hi))
 for LOSS in ('logistic','squared'):
   pass
-LOSS = sys.argv[1] if len(sys.argv) > 1 else 'logistic'   # usage: python gradcheck_dualfreq_plus.py [logistic|squared]
+LOSS = sys.argv[1] if len(sys.argv) > 1 else 'logistic'
+UW = dict(alpha_unk=1.0, scheme='drug') if 'uw' in sys.argv else {}   # 'uw' -> also check weighted unknown cells   # usage: python gradcheck_dualfreq_plus.py [logistic|squared] [uw]
 for lik,extra in [('interval',dict(offsets='learned',sigma_offsets=True,lambda_off=0.8,w3_target=0.0,lambda_w3=3.0)),('interval',dict(offsets='learned',sigma_offsets=True,lambda_off=0.8,w3_target=0.0,lambda_w3=3.0)),('midpoint',dict(offsets='learned',sigma_offsets=True,lambda_off=0.8)),('interval',dict(offsets='fixed',sigma_offsets=True,lambda_off=1.0,w3_target=0.0,lambda_w3=5.0))]:
-    mod=DualChannelFreqPlus(contrast_weight=3.0,loss=LOSS,num_factors=k,monitor_masked=True,positive_weight=2,freq_weight=1.7,likelihood=lik,max_iter=0,**extra)
+    mod=DualChannelFreqPlus(contrast_weight=3.0,loss=LOSS,num_factors=k,monitor_masked=True,positive_weight=2,freq_weight=1.7,likelihood=lik,max_iter=0,**UW,**extra)
     mod.num_drugs,mod.num_targets=m,n; mod.W=W
     mod.set_channels(W,se,ind); mod.T=mod.Y1-mod.Y2; mod.construct_neighborhood(A,B); mod._set_freq_data(obs)
     mod.r=rng.normal(size=m)*.3 if extra.get('offsets')=='learned' else mod.r; mod.c=rng.normal(size=n)*.3 if extra.get('offsets')=='learned' else mod.c; mod.s_off=rng.normal(size=m)*.3 if extra.get('sigma_offsets') else mod.s_off; mod.t_off=rng.normal(size=n)*.3 if extra.get('sigma_offsets') else mod.t_off
